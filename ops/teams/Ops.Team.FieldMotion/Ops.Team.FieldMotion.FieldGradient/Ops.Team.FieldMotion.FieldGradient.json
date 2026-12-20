@@ -1,0 +1,56 @@
+{
+    "id": "c452a190-e87b-4d9e-9419-0c7749d5afb7",
+    "changelog": [
+        {
+            "message": "initial version",
+            "type": "new op",
+            "author": "fieldmotion",
+            "date": 1797652693565
+        }
+    ],
+    "coreLibs": [
+        "cgl"
+    ],
+    "authorName": "fieldmotion",
+    "created": 1797652693565,
+    "layout": {
+        "portsIn": [
+            {
+                "type": 2,
+                "name": "Field",
+                "objType": "field"
+            },
+            {
+                "type": 0,
+                "name": "Mode index",
+                "values": [
+                    "Forward Difference",
+                    "Central Difference",
+                    "Five Point Stencil"
+                ],
+                "subType": "integer"
+            },
+            {
+                "type": 0,
+                "name": "Step Size",
+                "subType": "number"
+            }
+        ],
+        "portsOut": [
+            {
+                "type": 2,
+                "name": "Gradient",
+                "objType": "field"
+            },
+            {
+                "type": 5,
+                "name": "Field Type"
+            }
+        ]
+    },
+    "summary": "Gradient of a scalar field: a vector field pointing uphill (vec2 for a 2D field, vec3 for a 3D field). Finite differences: forward, central or five point stencil.",
+    "docs": {
+        "ports": []
+    },
+    "license": "MIT"
+}

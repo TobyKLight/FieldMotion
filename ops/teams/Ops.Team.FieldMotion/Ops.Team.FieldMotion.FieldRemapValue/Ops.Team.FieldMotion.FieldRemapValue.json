@@ -1,0 +1,88 @@
+{
+    "id": "63c95046-3749-4875-80e7-eb88b1efabf5",
+    "changelog": [
+        {
+            "message": "initial version",
+            "type": "new op",
+            "author": "fieldmotion",
+            "date": 1797661097546
+        }
+    ],
+    "coreLibs": [
+        "cgl"
+    ],
+    "authorName": "fieldmotion",
+    "created": 1797661097546,
+    "layout": {
+        "portsIn": [
+            {
+                "type": 2,
+                "name": "Field",
+                "objType": "field"
+            },
+            {
+                "type": 0,
+                "name": "In Min",
+                "group": "Input Range",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "In Max",
+                "group": "Input Range",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Curve index",
+                "values": [
+                    "Linear",
+                    "Smoothstep",
+                    "Smootherstep",
+                    "Ease In",
+                    "Ease Out",
+                    "Ease In Out"
+                ],
+                "subType": "integer"
+            },
+            {
+                "type": 0,
+                "name": "Power",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Out Min",
+                "group": "Output Range",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Out Max",
+                "group": "Output Range",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Clamp",
+                "subType": "boolean"
+            }
+        ],
+        "portsOut": [
+            {
+                "type": 2,
+                "name": "Remapped",
+                "objType": "field"
+            },
+            {
+                "type": 5,
+                "name": "Field Type"
+            }
+        ]
+    },
+    "summary": "Remaps the values of a field: an input range through a curve (linear, smoothstep, smootherstep, ease in, out, in out) into an output range, with optional clamp. Per component for vector fields.",
+    "docs": {
+        "ports": []
+    },
+    "license": "MIT"
+}

@@ -1,0 +1,13 @@
+{
+    "name": "fieldmotion",
+    "version": "0.1.0",
+    "description": "GPU fields for cables.gl: noise, signed-distance fields and forces as composable functions",
+    "license": "MIT",
+    "private": true,
+    "scripts": {
+        "sync": "node scripts/sync-core.js",
+        "json": "node scripts/gen-op-json.js",
+        "test": "node scripts/sync-core.js --check && node --test test/",
+        "harness": "node test/gen-harness.js"
+    }
+}

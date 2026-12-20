@@ -1,0 +1,153 @@
+{
+    "id": "093b05c0-517f-4fe4-8c01-24dade646da9",
+    "changelog": [
+        {
+            "message": "initial version",
+            "type": "new op",
+            "author": "fieldmotion",
+            "date": 1797656356502
+        }
+    ],
+    "coreLibs": [
+        "cgl"
+    ],
+    "authorName": "fieldmotion",
+    "created": 1797656356502,
+    "layout": {
+        "portsIn": [
+            {
+                "type": 1,
+                "name": "Render"
+            },
+            {
+                "type": 2,
+                "name": "Field",
+                "objType": "field"
+            },
+            {
+                "type": 0,
+                "name": "Mode index",
+                "values": [
+                    "Force",
+                    "Velocity",
+                    "Steer"
+                ],
+                "group": "Apply",
+                "subType": "integer"
+            },
+            {
+                "type": 0,
+                "name": "Strength",
+                "group": "Apply",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Blend",
+                "group": "Apply",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Responsiveness",
+                "group": "Apply",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Midpoint Sample",
+                "group": "Apply",
+                "subType": "boolean"
+            },
+            {
+                "type": 0,
+                "name": "Max Speed",
+                "group": "Apply",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Amount X",
+                "group": "Amount",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Amount Y",
+                "group": "Amount",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Amount Z",
+                "group": "Amount",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Use Zone Filter",
+                "group": "Zone Filter",
+                "subType": "boolean"
+            },
+            {
+                "type": 0,
+                "name": "Range",
+                "group": "Zone Filter",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Falloff",
+                "group": "Zone Filter",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Position X",
+                "group": "Position",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Position Y",
+                "group": "Position",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Position Z",
+                "group": "Position",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Use Age Filter",
+                "group": "Age Filter",
+                "subType": "boolean"
+            },
+            {
+                "type": 0,
+                "name": "Min Age",
+                "group": "Age Filter",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Max Age",
+                "group": "Age Filter",
+                "subType": "number"
+            }
+        ],
+        "portsOut": [
+            {
+                "type": 1,
+                "name": "Next"
+            }
+        ]
+    },
+    "summary": "SwarmMotion particle modifier that applies a FieldMotion vector field to the particles, as a force (acceleration), as the velocity, or as a steering target the velocity eases towards. Blend, max speed, per axis amount, midpoint sampling, zone and age filters.",
+    "docs": {
+        "ports": []
+    },
+    "license": "MIT"
+}

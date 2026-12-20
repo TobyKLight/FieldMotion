@@ -1,0 +1,156 @@
+{
+    "id": "3446e409-f567-4eb6-9314-a1e1427a3a41",
+    "changelog": [
+        {
+            "message": "initial version",
+            "type": "new op",
+            "author": "fieldmotion",
+            "date": 1797687088852
+        }
+    ],
+    "coreLibs": [
+        "cgl"
+    ],
+    "authorName": "fieldmotion",
+    "created": 1797687088852,
+    "layout": {
+        "portsIn": [
+            {
+                "type": 2,
+                "name": "Texture",
+                "objType": "texture"
+            },
+            {
+                "type": 0,
+                "name": "Output Type index",
+                "values": [
+                    "Scalar",
+                    "Vec2",
+                    "Vec3",
+                    "Vec4"
+                ],
+                "subType": "integer"
+            },
+            {
+                "type": 0,
+                "name": "Scalar Channel index",
+                "values": [
+                    "R",
+                    "G",
+                    "B",
+                    "A",
+                    "RGB Max",
+                    "RGBA Max",
+                    "RGB Average",
+                    "Luminance"
+                ],
+                "subType": "integer"
+            },
+            {
+                "type": 0,
+                "name": "Filter index",
+                "values": [
+                    "Nearest",
+                    "Bilinear",
+                    "Bicubic"
+                ],
+                "subType": "integer"
+            },
+            {
+                "type": 0,
+                "name": "Outside Range index",
+                "values": [
+                    "Zero",
+                    "One",
+                    "Custom",
+                    "Clamp Edge",
+                    "Tile",
+                    "Mirror"
+                ],
+                "subType": "integer"
+            },
+            {
+                "type": 0,
+                "name": "Custom R",
+                "group": "Custom Colour",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Custom G",
+                "group": "Custom Colour",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Custom B",
+                "group": "Custom Colour",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Custom A",
+                "group": "Custom Colour",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "X Min",
+                "group": "Field Range",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "X Max",
+                "group": "Field Range",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Y Min",
+                "group": "Field Range",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Y Max",
+                "group": "Field Range",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Flip Y",
+                "group": "Field Range",
+                "subType": "boolean"
+            },
+            {
+                "type": 0,
+                "name": "Value Min",
+                "group": "Value Range",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Value Max",
+                "group": "Value Range",
+                "subType": "number"
+            }
+        ],
+        "portsOut": [
+            {
+                "type": 2,
+                "name": "Field",
+                "objType": "field"
+            },
+            {
+                "type": 5,
+                "name": "Field Type"
+            }
+        ]
+    },
+    "summary": "Turns a texture into a 2D field: scalar (a channel, max, average or luminance), vec2, vec3 or vec4. Placed with X/Y range, nearest, bilinear or bicubic filtering, and outside the texture it is zero, one, a custom colour, clamped, tiled or mirrored.",
+    "docs": {
+        "ports": []
+    },
+    "license": "MIT"
+}

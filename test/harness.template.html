@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>FieldMotion GLSL harness</title>
+<style>
+  body { font: 13px/1.4 system-ui, sans-serif; margin: 12px; background: #1b1b1f; color: #ddd; }
+  h1 { font-size: 16px; margin: 0 0 8px; }
+  #summary { font-weight: 600; margin: 6px 0 10px; }
+  #montage { image-rendering: pixelated; border: 1px solid #444; }
+  table { border-collapse: collapse; margin-top: 10px; }
+  td, th { border: 1px solid #444; padding: 2px 8px; text-align: left; vertical-align: top; }
+  .ok { color: #6c6; } .bad { color: #f77; font-weight: 600; }
+  pre { white-space: pre-wrap; max-width: 900px; }
+</style>
+</head>
+<body>
+<h1>FieldMotion GLSL harness</h1>
+<div id="summary">running...</div>
+<canvas id="montage"></canvas>
+<table id="results"></table>
+<h1>Hash quality</h1>
+<table id="hash"></table>
+<pre id="log"></pre>
+<script>
+const CASES = /*CASES*/;
+const CHECKS = /*CHECKS*/;
+const HASH_SOURCE = /*HASH*/;
+const TILE = /*TILE*/;
+
+const gl = document.createElement("canvas").getContext("webgl2", { "preserveDrawingBuffer": true, "antialias": false });
+const report = { "cases": [], "checks": [], "hash": [], "errors": [], "pass": false };
+window.__report = report;
+
+
+function compile(type, source)
+{
+    const s = gl.createShader(type);
+    gl.shaderSource(s, source);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) return { "error": gl.getShaderInfoLog(s) };
+    return { "shader": s };
+}
+
+function link(vertSource, fragSource)
+{
+    const v = compile(gl.VERTEX_SHADER, vertSource);
+    if (v.error) return { "error": "vertex: " + v.error };
+    const f = compile(gl.FRAGMENT_SHADER, fragSource);
+    if (f.error) return { "error": "fragment: " + f.error };
+    const p = gl.createProgram();
+    gl.attachShader(p, v.shader);
+    gl.attachShader(p, f.shader);
+    gl.bindAttribLocation(p, 0, "vPosition");
+    gl.bindAttribLocation(p, 1, "attrTexCoord");
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return { "error": "link: " + gl.getProgramInfoLog(p) };
+    return { "program": p };
+}
+
+// the preamble cables adds in front of every shader
+const VERT_PRE = "#version 300 es\nprecision highp float;\n#define IN in\n#define OUT out\n";
+const FRAG_PRE = "#version 300 es\nprecision highp float;\n#define IN in\n#define UNI uniform\n#define texture2D texture\nout vec4 outColor;\n";
+
+function setupQuad()
+{
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const pos = new Float32Array([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0]);
+    const uv = new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]);
+    const b0 = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b0); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+    const b1 = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b1); gl.bufferData(gl.ARRAY_BUFFER, uv, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 0, 0);
+    return vao;
+}
+
+function setUniform(program, u)
+{
+    const loc = gl.getUniformLocation(program, u.name);
+    if (!loc) return;   // optimised away, fine
+    if (u.type === "t") return;   // samplers are bound by the case that needs them
+    if (u.type === "f[]") gl.uniform1fv(loc, new Float32Array(u.value));
+    else if (u.type === "2f[]") gl.uniform2fv(loc, new Float32Array(u.value));
+    else if (u.type === "3f[]") gl.uniform3fv(loc, new Float32Array(u.value));
+    else if (u.type === "4f[]") gl.uniform4fv(loc, new Float32Array(u.value));
+    else if (u.type === "f") gl.uniform1f(loc, u.value);
+    else if (u.type === "2f") gl.uniform2fv(loc, u.value);
+    else if (u.type === "3f") gl.uniform3fv(loc, u.value);
+    else gl.uniform4fv(loc, u.value);
+}
+
+function renderCase(c)
+{
+    gl.canvas.width = TILE; gl.canvas.height = TILE;
+    gl.viewport(0, 0, TILE, TILE);
+    const linked = link(VERT_PRE + c.vert, FRAG_PRE + c.frag);
+    if (linked.error) return { "error": linked.error };
+    gl.useProgram(linked.program);
+    for (const u of c.uniforms) setUniform(linked.program, u);
+    for (const tx of (c.textures || (c.texture ? [c.texture] : [])))
+    {
+        // a texture in the shader: RGBA float, row 0 at the bottom, NEAREST and clamped
+        gl.activeTexture(gl.TEXTURE0 + tx.unit);
+        const t = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, tx.w, tx.h, 0, gl.RGBA, gl.FLOAT, new Float32Array(tx.data));
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.uniform1i(gl.getUniformLocation(linked.program, tx.name), tx.unit);
+    }
+    gl.clearColor(1, 0, 1, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    const px = new Uint8Array(TILE * TILE * 4);
+    gl.readPixels(0, 0, TILE, TILE, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    return { "pixels": px };
+}
+
+// Runs a particle modifier on a small float texture set (velocity, position, timing) and returns
+// the new velocity of every particle. c.particles = { size, vel[], pos[], timing[] } with vec4 rows.
+function renderParticles(c)
+{
+    if (!gl.getExtension("EXT_color_buffer_float")) return { "error": "no EXT_color_buffer_float" };
+    const n = c.particles.size;
+    const linked = link(VERT_PRE + c.vert, FRAG_PRE + c.frag);
+    if (linked.error) return { "error": linked.error };
+    function makeTex(rows)
+    {
+        const data = new Float32Array(n * n * 4);
+        rows.forEach((r, i) => data.set(r, i * 4));
+        const t = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, n, n, 0, gl.RGBA, gl.FLOAT, data);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        return t;
+    }
+    const texs = [makeTex(c.particles.vel), makeTex(c.particles.pos), makeTex(c.particles.timing)];
+    const out = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, out);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, n, n, 0, gl.RGBA, gl.FLOAT, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    const fb = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, out, 0);
+    gl.useProgram(linked.program);
+    for (const u of c.uniforms) setUniform(linked.program, u);
+    ["tex", "texPos", "texTiming"].forEach((name, i) =>
+    {
+        gl.activeTexture(gl.TEXTURE0 + i);
+        gl.bindTexture(gl.TEXTURE_2D, texs[i]);
+        gl.uniform1i(gl.getUniformLocation(linked.program, name), i);
+    });
+    gl.viewport(0, 0, n, n);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    const px = new Float32Array(n * n * 4);
+    gl.readPixels(0, 0, n, n, gl.RGBA, gl.FLOAT, px);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.deleteFramebuffer(fb);
+    gl.deleteTexture(out);
+    texs.forEach((t) => gl.deleteTexture(t));
+    return { "pixels": px };
+}
+
+// The second draw of the sample point: the same shader in sample mode, into one float pixel.
+function renderRaw(c)
+{
+    if (!gl.getExtension("EXT_color_buffer_float")) return { "error": "no EXT_color_buffer_float" };
+    const linked = link(VERT_PRE + c.vert, FRAG_PRE + c.frag);
+    if (linked.error) return { "error": linked.error };
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 1, 1, 0, gl.RGBA, gl.FLOAT, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    const fb = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); return { "error": "float framebuffer incomplete" }; }
+    gl.useProgram(linked.program);
+    for (const u of c.uniforms) setUniform(linked.program, u.name === "fmSampleMode" ? { "name": u.name, "type": u.type, "value": 1 } : u);
+    gl.viewport(0, 0, 1, 1);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    const out = new Float32Array(4);
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, out);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.deleteFramebuffer(fb);
+    gl.deleteTexture(tex);
+    return { "value": out };
+}
+
+function stats(px)
+{
+    let min = 1, max = -1, sum = 0, sum2 = 0, sat = 0;
+    const n = TILE * TILE;
+    for (let i = 0; i < n; i++)
+    {
+        const g = px[i * 4] / 255;
+        const v = g * 2 - 1;
+        min = Math.min(min, v); max = Math.max(max, v);
+        sum += v; sum2 += v * v;
+        if (px[i * 4] === 0 || px[i * 4] === 255) sat++;
+    }
+    const mean = sum / n;
+    return { "min": min, "max": max, "mean": mean, "std": Math.sqrt(Math.max(0, sum2 / n - mean * mean)), "saturated": sat / n };
+}
+
+function meanAbsDiff(a, b)
+{
+    let d = 0;
+    for (let i = 0; i < TILE * TILE; i++) d += Math.abs(a[i * 4] - b[i * 4]);
+    return d / (TILE * TILE) / 255;
+}
+
+function checkMapping(c, px)
+{
+    const fn = eval("(" + c.expect + ")");
+    let worst = 0, worstAt = null, alphaBad = 0;
+    for (let y = 0; y < TILE; y++)
+        for (let x = 0; x < TILE; x++)
+        {
+            const u = (x + 0.5) / TILE, v = (y + 0.5) / TILE;
+            const want = fn(u, v);
+            const i = (y * TILE + x) * 4;
+            const wantA = want.length > 3 ? Math.max(0, Math.min(1, want[3])) * 255 : 255;
+            if (Math.abs(px[i + 3] - wantA) > c.tolerance) alphaBad++;
+            for (let k = 0; k < 3; k++)
+            {
+                const err = Math.abs(px[i + k] - Math.max(0, Math.min(1, want[k])) * 255);
+                if (err > worst) { worst = err; worstAt = [x, y, k, px[i + k], want[k] * 255]; }
+            }
+        }
+    return { "worst": worst, "worstAt": worstAt, "alphaBad": alphaBad, "ok": worst <= c.tolerance && alphaBad === 0 };
+}
+
+// ---- hash statistics ----------------------------------------------------------------
+function hashTest()
+{
+    if (!gl.getExtension("EXT_color_buffer_float")) { report.errors.push("no EXT_color_buffer_float, hash test skipped"); return; }
+    const N = 256;
+    const fragA = "#version 300 es\nprecision highp float;\nout vec4 o;\nuniform vec2 off;\n" + HASH_SOURCE +
+        "\nvoid main(){ vec2 c = floor(gl_FragCoord.xy) + off; o = vec4(fm_hash12(c), fm_hash22(c).x, fm_hash22(c).y, fm_hash13(vec3(c, 5.0))); }";
+    const fragB = "#version 300 es\nprecision highp float;\nout vec4 o;\nuniform vec2 off;\n" + HASH_SOURCE +
+        "\nvoid main(){ vec2 c = floor(gl_FragCoord.xy) + off; vec3 h = fm_hash33(vec3(c, 5.0)); o = vec4(h, fm_hash13(vec3(c, -7.0))); }";
+    const vert = "#version 300 es\nin vec3 vPosition;\nvoid main(){ gl_Position = vec4(vPosition, 1.0); }";
+
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, N, N, 0, gl.RGBA, gl.FLOAT, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    const fb = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) { report.errors.push("float framebuffer incomplete"); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return; }
+
+    const offsets = [[0, 0], [100000, -50000], [-777, 31337]];
+    const names = [["hash12", "hash22.x", "hash22.y", "hash13"], ["hash33.x", "hash33.y", "hash33.z", "hash13 (-7)"]];
+    const out = new Float32Array(N * N * 4);
+
+    for (let pass = 0; pass < 2; pass++)
+    {
+        const linked = (function ()
+        {
+            const v = compile(gl.VERTEX_SHADER, vert), f = compile(gl.FRAGMENT_SHADER, pass ? fragB : fragA);
+            if (v.error || f.error) return { "error": v.error || f.error };
+            const p = gl.createProgram(); gl.attachShader(p, v.shader); gl.attachShader(p, f.shader);
+            gl.bindAttribLocation(p, 0, "vPosition"); gl.linkProgram(p);
+            return gl.getProgramParameter(p, gl.LINK_STATUS) ? { "program": p } : { "error": gl.getProgramInfoLog(p) };
+        })();
+        if (linked.error) { report.errors.push("hash shader: " + linked.error); continue; }
+        for (const off of offsets)
+        {
+            gl.useProgram(linked.program);
+            gl.uniform2f(gl.getUniformLocation(linked.program, "off"), off[0], off[1]);
+            gl.viewport(0, 0, N, N);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+            gl.readPixels(0, 0, N, N, gl.RGBA, gl.FLOAT, out);
+            for (let ch = 0; ch < 4; ch++)
+            {
+                const vals = new Float64Array(N * N);
+                for (let i = 0; i < N * N; i++) vals[i] = out[i * 4 + ch];
+                report.hash.push(Object.assign({ "name": names[pass][ch], "offset": off.join(",") }, hashStats(vals, N)));
+            }
+        }
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+}
+
+function hashStats(v, N)
+{
+    const n = v.length;
+    let sum = 0, min = 1, max = 0;
+    for (let i = 0; i < n; i++) { sum += v[i]; min = Math.min(min, v[i]); max = Math.max(max, v[i]); }
+    const mean = sum / n;
+    let varSum = 0;
+    for (let i = 0; i < n; i++) varSum += (v[i] - mean) * (v[i] - mean);
+    const variance = varSum / n;
+
+    function lag(dx, dy)
+    {
+        let cov = 0, count = 0;
+        for (let y = Math.max(0, -dy); y < N - Math.max(0, dy); y++)
+            for (let x = 0; x < N - dx; x++) { cov += (v[y * N + x] - mean) * (v[(y + dy) * N + x + dx] - mean); count++; }
+        return cov / count / variance;
+    }
+
+    // a good hash has no correlation at any lag. The old Ashima polynomial hash failed at 17.
+    const lagList = [[1, 0], [0, 1], [1, 1], [1, -1], [2, 0], [0, 2], [3, 0], [17, 0], [0, 17], [17, 17], [17, -17], [64, 0], [0, 64]];
+    let maxLag = 0, maxLagAt = null;
+    for (const l of lagList) { const c = Math.abs(lag(l[0], l[1])); if (c > maxLag) { maxLag = c; maxLagAt = l.join(","); } }
+
+    // pairs of neighbouring values should fill the unit square evenly: chi-square per degree of freedom ~ 1
+    const pairBins = new Array(256).fill(0);
+    for (let y = 0; y < N; y++)
+        for (let x = 0; x < N - 1; x++) pairBins[Math.min(15, Math.floor(v[y * N + x] * 16)) * 16 + Math.min(15, Math.floor(v[y * N + x + 1] * 16))]++;
+    const pairExpected = N * (N - 1) / 256;
+    let chi = 0;
+    for (const b of pairBins) chi += (b - pairExpected) * (b - pairExpected) / pairExpected;
+    const pairChi = chi / 255;
+
+    const bins = new Array(32).fill(0);
+    for (let i = 0; i < n; i++) bins[Math.min(31, Math.floor(v[i] * 32))]++;
+    const expected = n / 32;
+    let worstBin = 0;
+    for (const b of bins) worstBin = Math.max(worstBin, Math.abs(b - expected) / expected);
+    const distinct = new Set(Array.from(v)).size;
+
+    const nanCount = Array.from(v).filter((x) => !(x >= 0 && x < 1)).length;
+    // 65536 samples drawn from 2^24 levels should give nearly 65536 distinct values
+    const ok = Math.abs(mean - 0.5) < 0.01 && Math.abs(variance - 1 / 12) < 0.004 && maxLag < 0.02 &&
+        pairChi > 0.7 && pairChi < 1.35 && worstBin < 0.2 && distinct > 64000 && nanCount === 0;
+    return { "mean": mean, "variance": variance, "maxLag": maxLag, "maxLagAt": maxLagAt, "pairChi": pairChi, "worstBin": worstBin, "distinct": distinct, "outOfRange": nanCount, "ok": ok };
+}
+
+// ---- main ---------------------------------------------------------------------------
+function run()
+{
+    const vao = setupQuad();
+    gl.bindVertexArray(vao);
+
+    const cols = 8;
+    const rows = Math.ceil(CASES.length / cols);
+    const montage = document.getElementById("montage");
+    montage.width = cols * TILE; montage.height = rows * (TILE + 14);
+    montage.style.width = (cols * TILE) + "px";
+    const ctx = montage.getContext("2d");
+    ctx.fillStyle = "#222"; ctx.fillRect(0, 0, montage.width, montage.height);
+    ctx.font = "10px sans-serif";
+
+    const pixels = {};
+    CASES.forEach((c, index) =>
+    {
+        const entry = { "name": c.name, "ok": true, "notes": [] };
+        if (c.particles)
+        {
+            const pr = renderParticles(c);
+            if (pr.error) { entry.ok = false; entry.notes.push(pr.error); report.errors.push(c.name + ": " + pr.error); }
+            else
+            {
+                const bad = [];
+                c.particles.expect.forEach((want, i) =>
+                {
+                    const got = [pr.pixels[i * 4], pr.pixels[i * 4 + 1], pr.pixels[i * 4 + 2], pr.pixels[i * 4 + 3]];
+                    for (let k = 0; k < want.length; k++)
+                        if (!(Math.abs(got[k] - want[k]) <= (c.particles.tolerance || 1e-4))) bad.push("particle " + i + " [" + got.map((v) => +v.toFixed(5)).join(",") + "] wanted [" + want.join(",") + "]");
+                });
+                if (bad.length) { entry.ok = false; entry.notes.push(bad.join("; ")); }
+            }
+            report.cases.push(entry);
+            return;
+        }
+        const res = renderCase(c);
+        if (res.error)
+        {
+            entry.ok = false; entry.notes.push(res.error);
+            report.errors.push(c.name + ": " + res.error);
+        }
+        else
+        {
+            pixels[c.name] = res.pixels;
+            if (c.noise)
+            {
+                const s = stats(res.pixels);
+                entry.stats = s;
+                // every noise should vary, stay in the nominal range, and not be mostly clipped
+                if (s.std < 0.05) { entry.ok = false; entry.notes.push("almost constant, std " + s.std.toFixed(3)); }
+                const range = c.noise.range || [-1, 1];
+                if (s.min < range[0] - 0.02 || s.max > range[1] + 0.02) { entry.ok = false; entry.notes.push("outside " + range.join("..")); }
+                if (s.saturated > 0.2) { entry.ok = false; entry.notes.push("saturated " + (s.saturated * 100).toFixed(0) + "%"); }
+                if (!c.noise.skipMean && Math.abs(s.mean) > 0.5) { entry.ok = false; entry.notes.push("mean far from 0: " + s.mean.toFixed(2)); }
+            }
+            if (c.probes)
+            {
+                // pixels are bottom-up here, like the field: y = 0 is the bottom row
+                const bad = [];
+                for (const p of c.probes)
+                {
+                    const i = (p.y * TILE + p.x) * 4;
+                    const got = [res.pixels[i], res.pixels[i + 1], res.pixels[i + 2]];
+                    const lum = Math.max(got[0], got[1], got[2]);
+                    let ok;
+                    if (p.want === "solid") ok = res.pixels[i + 3] >= 200;
+                    else if (p.want === "clear") ok = res.pixels[i + 3] <= 5;
+                    else if (p.want === "on") ok = lum >= 200;
+                    else if (p.want === "off") ok = lum <= 20;
+                    else ok = p.want.every((w, k) => Math.abs(got[k] - w) <= (p.tol || 30));
+                    if (!ok) bad.push("(" + p.x + "," + p.y + ") wanted " + JSON.stringify(p.want) + " got " + got.join(","));
+                }
+                if (bad.length) { entry.ok = false; entry.notes.push("probes: " + bad.join("; ")); }
+            }
+            if (c.everyArrow)
+            {
+                const g = c.everyArrow, step = TILE / (g + 1), missing = [];
+                for (let j = 1; j <= g; j++) for (let i = 1; i <= g; i++)
+                {
+                    let lit = 0;
+                    for (let y = Math.round(j * step) - 3; y <= Math.round(j * step) + 3; y++)
+                        for (let x = Math.round(i * step) - 3; x <= Math.round(i * step) + 3; x++)
+                            if (res.pixels[(y * TILE + x) * 4] + res.pixels[(y * TILE + x) * 4 + 2] > 60) lit++;
+                    if (!lit) missing.push(i + "," + j);
+                }
+                if (missing.length) { entry.ok = false; entry.notes.push(missing.length + " cells have no arrow: " + missing.slice(0, 6).join(" ")); }
+            }
+            if (c.arrowsShown)
+            {
+                let lit = 0;
+                for (let i = 0; i < TILE * TILE; i++) if (res.pixels[i * 4] + res.pixels[i * 4 + 1] + res.pixels[i * 4 + 2] > 60) lit++;
+                const frac = lit / (TILE * TILE);
+                entry.litFraction = frac;
+                if (frac < 0.01 || frac > 0.5) { entry.ok = false; entry.notes.push("arrows cover " + (frac * 100).toFixed(1) + "% of the image"); }
+            }
+            if (c.sampleRaw)
+            {
+                const raw = renderRaw(c);
+                if (raw.error) { entry.ok = false; entry.notes.push(raw.error); }
+                else
+                {
+                    entry.raw = Array.from(raw.value).slice(0, 3);
+                    const bad = c.sampleRaw.some((w, i) => Math.abs(raw.value[i] - w) > 1e-3);
+                    if (bad) { entry.ok = false; entry.notes.push("raw value " + entry.raw.join(", ") + " expected " + c.sampleRaw.join(", ")); }
+                }
+            }
+            if (c.expect)
+            {
+                const m = checkMapping(c, res.pixels);
+                entry.mapping = m;
+                if (!m.ok) { entry.ok = false; entry.notes.push("colour mismatch, worst " + m.worst.toFixed(1) + "/255 at " + JSON.stringify(m.worstAt) + (m.alphaBad ? ", alpha wrong on " + m.alphaBad : "")); }
+            }
+            const img = new ImageData(new Uint8ClampedArray(res.pixels.buffer), TILE, TILE);
+            // readPixels is bottom-up, flip for display
+            const flipped = new ImageData(TILE, TILE);
+            for (let y = 0; y < TILE; y++)
+                flipped.data.set(img.data.subarray((TILE - 1 - y) * TILE * 4, (TILE - y) * TILE * 4), y * TILE * 4);
+            ctx.putImageData(flipped, (index % cols) * TILE, Math.floor(index / cols) * (TILE + 14) + 14);
+        }
+        ctx.fillStyle = entry.ok ? "#9d9" : "#f88";
+        ctx.fillText(c.name.slice(0, 30), (index % cols) * TILE + 2, Math.floor(index / cols) * (TILE + 14) + 10);
+        report.cases.push(entry);
+    });
+
+    for (const k of CHECKS)
+    {
+        const a = pixels[k.a], b = pixels[k.b];
+        const entry = { "name": k.kind + ": " + k.a + " vs " + k.b, "ok": false, "notes": [] };
+        if (!a || !b) entry.notes.push("missing pixels");
+        else
+        {
+            const d = meanAbsDiff(a, b);
+            entry.diff = d;
+            entry.ok = k.kind === "identical" ? d === 0 : d >= k.min;
+            if (!entry.ok) entry.notes.push("mean abs diff " + d.toFixed(4));
+        }
+        report.checks.push(entry);
+    }
+
+    hashTest();
+
+    const failures = report.cases.filter((e) => !e.ok).length + report.checks.filter((e) => !e.ok).length +
+        report.hash.filter((h) => !h.ok).length + report.errors.length;
+    report.pass = failures === 0;
+
+    const summary = document.getElementById("summary");
+    summary.textContent = (report.pass ? "ALL PASS" : failures + " PROBLEMS") + " - " + report.cases.length + " shaders, " +
+        report.checks.length + " comparisons, " + report.hash.length + " hash series";
+    summary.className = report.pass ? "ok" : "bad";
+
+    const t = document.getElementById("results");
+    const rowsHtml = report.cases.concat(report.checks).map((e) =>
+        "<tr><td class='" + (e.ok ? "ok" : "bad") + "'>" + (e.ok ? "ok" : "FAIL") + "</td><td>" + e.name + "</td><td>" +
+        (e.stats ? "min " + e.stats.min.toFixed(2) + " max " + e.stats.max.toFixed(2) + " mean " + e.stats.mean.toFixed(2) + " std " + e.stats.std.toFixed(2) : "") +
+        (e.mapping ? "worst error " + e.mapping.worst.toFixed(1) + "/255" : "") + (e.diff !== undefined ? "diff " + e.diff.toFixed(4) : "") +
+        "</td><td>" + e.notes.join("; ") + "</td></tr>");
+    t.innerHTML = rowsHtml.join("");
+
+    document.getElementById("hash").innerHTML = "<tr><th></th><th>series</th><th>offset</th><th>mean</th><th>variance</th><th>max lag</th><th>at</th><th>pair chi</th><th>worst bin</th><th>distinct</th></tr>" +
+        report.hash.map((h) => "<tr><td class='" + (h.ok ? "ok" : "bad") + "'>" + (h.ok ? "ok" : "FAIL") + "</td><td>" + h.name + "</td><td>" + h.offset + "</td><td>" + h.mean.toFixed(4) + "</td><td>" + h.variance.toFixed(4) +
+            "</td><td>" + h.maxLag.toFixed(3) + "</td><td>" + h.maxLagAt + "</td><td>" + h.pairChi.toFixed(2) + "</td><td>" + h.worstBin.toFixed(3) + "</td><td>" + h.distinct + "</td></tr>").join("");
+
+    document.getElementById("log").textContent = report.errors.join("\n");
+    window.__done = true;
+}
+if (!gl) { report.errors.push("no WebGL2"); window.__done = true; document.getElementById("summary").textContent = "no WebGL2"; }
+else run();
+</script>
+</body>
+</html>

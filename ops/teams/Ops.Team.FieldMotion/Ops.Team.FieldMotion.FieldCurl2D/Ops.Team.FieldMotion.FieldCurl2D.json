@@ -1,0 +1,56 @@
+{
+    "id": "175abcd7-8ac7-4e3a-ad6a-b7a297ec350f",
+    "changelog": [
+        {
+            "message": "initial version",
+            "type": "new op",
+            "author": "fieldmotion",
+            "date": 1797652693568
+        }
+    ],
+    "coreLibs": [
+        "cgl"
+    ],
+    "authorName": "fieldmotion",
+    "created": 1797652693568,
+    "layout": {
+        "portsIn": [
+            {
+                "type": 2,
+                "name": "Field",
+                "objType": "field"
+            },
+            {
+                "type": 0,
+                "name": "Mode index",
+                "values": [
+                    "Forward Difference",
+                    "Central Difference",
+                    "Five Point Stencil"
+                ],
+                "subType": "integer"
+            },
+            {
+                "type": 0,
+                "name": "Step Size",
+                "subType": "number"
+            }
+        ],
+        "portsOut": [
+            {
+                "type": 2,
+                "name": "Curl",
+                "objType": "field"
+            },
+            {
+                "type": 5,
+                "name": "Field Type"
+            }
+        ]
+    },
+    "summary": "Curl of a scalar field: a 2D vector field that flows around the hills and valleys (curl noise, divergence free). Finite differences: forward, central or five point stencil.",
+    "docs": {
+        "ports": []
+    },
+    "license": "MIT"
+}

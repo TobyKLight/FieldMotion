@@ -1,0 +1,60 @@
+FieldMotion credits
+===================
+
+Huge special thanks to everyone below. This project would not exist without them.
+
+
+SwarmMotion  (MIT)
+------------------
+By Chris Engler / wirmachenbunt
+Source:  https://github.com/wirmachenbunt/swarmmotion
+Docs:    https://swarmmotion.wirmachenbunt.de/
+
+FieldMotion is BASED ON SwarmMotion:
+  - The particle chain model: ParticleSimulation, then emitters, then modifiers,
+    then look ops, each op declaring its role to the simulation when triggered.
+
+FieldMotion USES CODE FROM SwarmMotion where noted in individual files:
+  - FieldToTexture2D follows SDFVolumeTest's render-to-texture pattern and vertex shader.
+  - Later: the modifier pattern (cgl.frameStore.particleSim, beginEmit / beginModify, one
+    fullscreen texture-effect pass per modifier) and the Zone and Age filter ports.
+
+FieldMotion uses TECHNIQUES INSPIRED BY SwarmMotion:
+  - Signed-distance forces (spring and projection modes, surface capture).
+  - Rejection sampling and gradient projection for emitting from a volume.
+  - Per-op shader caching and live (hot) parameters.
+  - Showing a chain-order or connection mistake as an error on the op instead of failing silently.
+
+
+VL.Fuse  (MIT)
+--------------
+By the Fuse team (TheFuseLab)
+Source:  https://github.com/TheFuseLab/VL.Fuse
+
+FieldMotion USES CODE FROM VL.Fuse:
+  - The noise functions in FieldNoise2DScalar are ports of VL.Fuse's "common noise" shaders
+    (value, gradient, simplex, Worley F1, random, sine and triangle), from
+    vl/shaders/noise on branch 1.0.
+
+FieldMotion uses TECHNIQUES INSPIRED BY VL.Fuse:
+  - A field is a function evaluated on the GPU, not a baked texture.
+  - Field sources, field joins and field consumers as the three kinds of node.
+  - Composing function trees into one shader at the point where they are queried.
+  - Typed fields (scalar or vector, 2D or 3D) so generic ops can work on all of them.
+
+
+Noise code underneath VL.Fuse  (all MIT)
+----------------------------------------
+Inigo Quilez          value noise and gradient noise        https://iquilezles.org
+Ashima Arts and Stefan Gustavson   simplex noise            https://github.com/ashima/webgl-noise
+Christophe Schlick               bias curve, as in VL.Fuse FuseCoreMathMap (MIT, TheFuseLab)    Graphics Gems IV, 1994
+
+Public domain
+-------------
+Chris Wellons, Hash Prospector, "lowbias32" integer hash    https://github.com/skeeto/hash-prospector
+
+
+cables.gl
+---------
+https://cables.gl
+FieldMotion is a set of ops for cables.gl and relies on its runtime and libraries.

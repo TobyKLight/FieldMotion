@@ -1,0 +1,157 @@
+{
+    "id": "fb1943d4-f1ef-472f-845c-5df37b7b5539",
+    "changelog": [
+        {
+            "message": "initial version",
+            "type": "new op",
+            "author": "fieldmotion",
+            "date": 1797644831091
+        }
+    ],
+    "coreLibs": [
+        "cgl"
+    ],
+    "authorName": "fieldmotion",
+    "created": 1797644831091,
+    "layout": {
+        "portsIn": [
+            {
+                "type": 0,
+                "name": "Type index",
+                "values": [
+                    "Simplex",
+                    "Value",
+                    "Gradient",
+                    "Worley",
+                    "Random",
+                    "Sine",
+                    "Triangle"
+                ],
+                "subType": "integer"
+            },
+            {
+                "type": 0,
+                "name": "Frequency X",
+                "group": "Frequency",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Frequency Y",
+                "group": "Frequency",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Offset X",
+                "group": "Offset",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Offset Y",
+                "group": "Offset",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Jitter",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Amplitude",
+                "group": "Value",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Center",
+                "group": "Value",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Bias",
+                "group": "Value",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Inflection index",
+                "values": [
+                    "None",
+                    "Ridge",
+                    "Billow"
+                ],
+                "group": "Value",
+                "subType": "integer"
+            },
+            {
+                "type": 0,
+                "name": "Time Enabled",
+                "group": "Time",
+                "subType": "boolean"
+            },
+            {
+                "type": 0,
+                "name": "Time",
+                "group": "Time",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Time Loop",
+                "group": "Time",
+                "subType": "boolean"
+            },
+            {
+                "type": 0,
+                "name": "Loop Length",
+                "group": "Time",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Loop Evolution Amount",
+                "group": "Time",
+                "subType": "number"
+            }
+        ],
+        "portsOut": [
+            {
+                "type": 2,
+                "name": "Field",
+                "objType": "field"
+            },
+            {
+                "type": 5,
+                "name": "Field Type"
+            },
+            {
+                "type": 0,
+                "name": "Min Value",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Max Value",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Loop Progress",
+                "subType": "number"
+            },
+            {
+                "type": 1,
+                "name": "Loop Cycle"
+            }
+        ]
+    },
+    "summary": "2D scalar noise field source: simplex, value, gradient, Worley, random, sine or triangle, with optional time. Outputs a field for FieldMotion renderers.",
+    "docs": {
+        "ports": []
+    },
+    "license": "MIT"
+}

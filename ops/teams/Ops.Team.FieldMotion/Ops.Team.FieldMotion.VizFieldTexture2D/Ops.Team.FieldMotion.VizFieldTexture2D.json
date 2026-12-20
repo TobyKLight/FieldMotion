@@ -1,0 +1,128 @@
+{
+    "id": "5e8187dc-5cab-4d49-a034-c0354cdb3e8a",
+    "changelog": [
+        {
+            "message": "initial version",
+            "type": "new op",
+            "author": "fieldmotion",
+            "date": 1797664327287
+        }
+    ],
+    "coreLibs": [
+        "cgl"
+    ],
+    "authorName": "fieldmotion",
+    "created": 1797664327287,
+    "layout": {
+        "portsIn": [
+            {
+                "type": 2,
+                "name": "Field",
+                "objType": "field"
+            },
+            {
+                "type": 0,
+                "name": "Value Range index",
+                "values": [
+                    "0to1 BlackToWhite",
+                    "-1to1 BlackToWhite",
+                    "-1to0to1 WhiteToBlackToWhite",
+                    "Custom"
+                ],
+                "subType": "integer"
+            },
+            {
+                "type": 0,
+                "name": "Value Min",
+                "group": "Custom Range",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Value Max",
+                "group": "Custom Range",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "X Min",
+                "group": "X Range",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "X Max",
+                "group": "X Range",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Y Min",
+                "group": "Y Range",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Y Max",
+                "group": "Y Range",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Z",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Flip Y",
+                "subType": "boolean"
+            },
+            {
+                "type": 0,
+                "name": "Width",
+                "group": "Preview Size",
+                "subType": "integer"
+            },
+            {
+                "type": 0,
+                "name": "Height",
+                "group": "Preview Size",
+                "subType": "integer"
+            },
+            {
+                "type": 0,
+                "name": "Show Values",
+                "group": "Show Values",
+                "subType": "boolean"
+            },
+            {
+                "type": 0,
+                "name": "X",
+                "group": "Show Values",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Y",
+                "group": "Show Values",
+                "subType": "number"
+            }
+        ],
+        "portsOut": [
+            {
+                "type": 2,
+                "name": "Field Out",
+                "objType": "field"
+            },
+            {
+                "type": 5,
+                "name": "Info"
+            }
+        ]
+    },
+    "summary": "Visualises a field inside the op in the patch editor, like VizTexture does for textures: 0to1, -1to1 or -1to0to1 black to white value ranges, vector fields as RGB, a crosshair with the real field value. The field passes through.",
+    "docs": {
+        "ports": []
+    },
+    "license": "MIT"
+}

@@ -1,0 +1,182 @@
+{
+    "id": "1e80c2b4-233c-44c0-9d9e-cd445fdd5758",
+    "changelog": [
+        {
+            "message": "initial version",
+            "type": "new op",
+            "author": "fieldmotion",
+            "date": 1797652693572
+        }
+    ],
+    "coreLibs": [
+        "cgl"
+    ],
+    "authorName": "fieldmotion",
+    "created": 1797652693572,
+    "layout": {
+        "portsIn": [
+            {
+                "type": 1,
+                "name": "Render"
+            },
+            {
+                "type": 2,
+                "name": "Field",
+                "objType": "field"
+            },
+            {
+                "type": 0,
+                "name": "X Min",
+                "group": "X Range",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "X Max",
+                "group": "X Range",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Y Min",
+                "group": "Y Range",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Y Max",
+                "group": "Y Range",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Z",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Width",
+                "group": "Pixel Size",
+                "subType": "integer"
+            },
+            {
+                "type": 0,
+                "name": "Height",
+                "group": "Pixel Size",
+                "subType": "integer"
+            },
+            {
+                "type": 0,
+                "name": "Flip Y",
+                "subType": "boolean"
+            },
+            {
+                "type": 0,
+                "name": "Grid X",
+                "group": "Arrow Grid",
+                "subType": "integer"
+            },
+            {
+                "type": 0,
+                "name": "Grid Y",
+                "group": "Arrow Grid",
+                "subType": "integer"
+            },
+            {
+                "type": 0,
+                "name": "Gap At Edge",
+                "group": "Arrow Grid",
+                "subType": "boolean"
+            },
+            {
+                "type": 0,
+                "name": "Max Arrow Size",
+                "group": "Arrows",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Scale By Strength",
+                "group": "Arrows",
+                "subType": "boolean"
+            },
+            {
+                "type": 0,
+                "name": "Max Strength",
+                "group": "Arrows",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Colour By Vector",
+                "group": "Arrows",
+                "subType": "boolean"
+            },
+            {
+                "type": 0,
+                "name": "Arrow Head",
+                "group": "Arrows",
+                "subType": "boolean"
+            },
+            {
+                "type": 0,
+                "name": "Transparent",
+                "group": "Arrows",
+                "subType": "boolean"
+            },
+            {
+                "type": 0,
+                "name": "Sample Point",
+                "group": "Sample Point",
+                "subType": "boolean"
+            },
+            {
+                "type": 0,
+                "name": "Sample U",
+                "group": "Sample Point",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Sample V",
+                "group": "Sample Point",
+                "subType": "number"
+            }
+        ],
+        "portsOut": [
+            {
+                "type": 1,
+                "name": "Next"
+            },
+            {
+                "type": 2,
+                "name": "Texture",
+                "objType": "texture"
+            },
+            {
+                "type": 5,
+                "name": "Field Type"
+            },
+            {
+                "type": 0,
+                "name": "Sample R",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Sample G",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Sample B",
+                "subType": "number"
+            }
+        ]
+    },
+    "summary": "Renders a vector field to a 2D texture as a grid of arrows pointing the way the field points. Unit or strength scaled arrows, optional colour by vector (red x, blue y), a Z slice for 3D fields.",
+    "docs": {
+        "ports": []
+    },
+    "license": "MIT"
+}

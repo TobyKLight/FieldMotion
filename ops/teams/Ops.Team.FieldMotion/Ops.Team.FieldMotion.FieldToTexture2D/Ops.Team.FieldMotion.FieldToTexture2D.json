@@ -1,0 +1,260 @@
+{
+    "id": "63484350-19a5-44b7-bd85-4f778ba84734",
+    "changelog": [
+        {
+            "message": "initial version",
+            "type": "new op",
+            "author": "fieldmotion",
+            "date": 1797644831094
+        }
+    ],
+    "coreLibs": [
+        "cgl"
+    ],
+    "authorName": "fieldmotion",
+    "created": 1797644831094,
+    "layout": {
+        "portsIn": [
+            {
+                "type": 1,
+                "name": "Render"
+            },
+            {
+                "type": 2,
+                "name": "Field",
+                "objType": "field"
+            },
+            {
+                "type": 0,
+                "name": "X Min",
+                "group": "X Range",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "X Max",
+                "group": "X Range",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Y Min",
+                "group": "Y Range",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Y Max",
+                "group": "Y Range",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Z",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Width",
+                "group": "Pixel Size",
+                "subType": "integer"
+            },
+            {
+                "type": 0,
+                "name": "Height",
+                "group": "Pixel Size",
+                "subType": "integer"
+            },
+            {
+                "type": 0,
+                "name": "Pixel Format index",
+                "values": [
+                    "8 Bit",
+                    "16 Bit Float",
+                    "32 Bit Float"
+                ],
+                "subType": "integer"
+            },
+            {
+                "type": 0,
+                "name": "Flip Y",
+                "subType": "boolean"
+            },
+            {
+                "type": 0,
+                "name": "Sample Point",
+                "group": "Sample Point",
+                "subType": "boolean"
+            },
+            {
+                "type": 0,
+                "name": "Sample U",
+                "group": "Sample Point",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Sample V",
+                "group": "Sample Point",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Value Range index",
+                "values": [
+                    "0to1 BlackToWhite",
+                    "-1to1 BlackToWhite",
+                    "-1to1 WhiteToBlackToWhite",
+                    "0to1 TransparentToWhite",
+                    "-1to1 TransparentToWhite",
+                    "-1to0to1 WhiteToTransparentToWhite",
+                    "Custom"
+                ],
+                "subType": "integer"
+            },
+            {
+                "type": 0,
+                "name": "Value Min R",
+                "group": "Value Min",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Value Min G",
+                "group": "Value Min",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Value Min B",
+                "group": "Value Min",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Value Max R",
+                "group": "Value Max",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Value Max G",
+                "group": "Value Max",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Value Max B",
+                "group": "Value Max",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Colour Min R",
+                "group": "Colour Min",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Colour Min G",
+                "group": "Colour Min",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Colour Min B",
+                "group": "Colour Min",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Colour Min A",
+                "group": "Colour Min",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Colour Center R",
+                "group": "Colour Center",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Colour Center G",
+                "group": "Colour Center",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Colour Center B",
+                "group": "Colour Center",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Colour Center A",
+                "group": "Colour Center",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Colour Max R",
+                "group": "Colour Max",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Colour Max G",
+                "group": "Colour Max",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Colour Max B",
+                "group": "Colour Max",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Colour Max A",
+                "group": "Colour Max",
+                "subType": "number"
+            }
+        ],
+        "portsOut": [
+            {
+                "type": 1,
+                "name": "Next"
+            },
+            {
+                "type": 2,
+                "name": "Texture",
+                "objType": "texture"
+            },
+            {
+                "type": 5,
+                "name": "Field Type"
+            },
+            {
+                "type": 0,
+                "name": "Sample R",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Sample G",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Sample B",
+                "subType": "number"
+            }
+        ]
+    },
+    "summary": "Renders a 2D or 3D field to a 2D texture over an X/Y rectangle (a Z slice for 3D fields), with value range and colour mapping. Scalar fields are grey, vector fields map to red, green, blue.",
+    "docs": {
+        "ports": []
+    },
+    "license": "MIT"
+}

@@ -1,0 +1,76 @@
+{
+    "id": "c7dc05fd-9124-491f-bd46-fa361253f545",
+    "changelog": [
+        {
+            "message": "initial version",
+            "type": "new op",
+            "author": "fieldmotion",
+            "date": 1797661097542
+        }
+    ],
+    "coreLibs": [
+        "cgl"
+    ],
+    "authorName": "fieldmotion",
+    "created": 1797661097542,
+    "layout": {
+        "portsIn": [
+            {
+                "type": 2,
+                "name": "Field A",
+                "objType": "field"
+            },
+            {
+                "type": 2,
+                "name": "Field B",
+                "objType": "field"
+            },
+            {
+                "type": 0,
+                "name": "Operation index",
+                "values": [
+                    "Add",
+                    "Subtract",
+                    "Multiply",
+                    "Divide",
+                    "Min",
+                    "Max",
+                    "Smooth Min",
+                    "Smooth Max",
+                    "Average",
+                    "Difference",
+                    "Mix",
+                    "Power",
+                    "Modulo"
+                ],
+                "subType": "integer"
+            },
+            {
+                "type": 0,
+                "name": "Smoothness",
+                "subType": "number"
+            },
+            {
+                "type": 0,
+                "name": "Mix Amount",
+                "subType": "number"
+            }
+        ],
+        "portsOut": [
+            {
+                "type": 2,
+                "name": "Field",
+                "objType": "field"
+            },
+            {
+                "type": 5,
+                "name": "Field Type"
+            }
+        ]
+    },
+    "summary": "Combines two fields value by value: add, subtract, multiply, divide, min, max, smooth min, smooth max, average, difference, mix, power, modulo. A float field joins with a vector field.",
+    "docs": {
+        "ports": []
+    },
+    "license": "MIT"
+}
